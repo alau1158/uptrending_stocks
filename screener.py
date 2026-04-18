@@ -4,6 +4,7 @@ import smtplib
 import logging
 import sqlite3
 import warnings
+import argparse
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime, timedelta
@@ -68,7 +69,12 @@ def init_db():
 # ─────────────────────────────────────────
 
 def get_sp500_tickers() -> list:
-    url = 'https://en.wikipedia.org/wiki/List_of_S%26P_500_companies'
+    return _get_wiki_tickers('https://en.wikipedia.org/wiki/List_of_S%26P_500_companies', 'S&P 500')
+
+def get_sp400_tickers() -> list:
+    return _get_wiki_tickers('https://en.wikipedia.org/wiki/List_of_S%26P_400_companies', 'S&P 400')
+
+def _get_wiki_tickers(url: str, name: str) -> list:
     headers = {'User-Agent': 'Mozilla/5.0'}
     try:
         resp = requests.get(url, headers=headers, timeout=30)
@@ -76,10 +82,10 @@ def get_sp500_tickers() -> list:
         tables = pd.read_html(resp.text)
         tickers = tables[0]['Symbol'].tolist()
         tickers = [t.replace('.', '-') for t in tickers if pd.notna(t)]
-        logger.info(f'Fetched {len(tickers)} S&P 500 tickers')
+        logger.info(f'Fetched {len(tickers)} {name} tickers')
         return tickers
     except Exception as e:
-        logger.error(f'Failed to fetch S&P 500 tickers: {e}')
+        logger.error(f'Failed to fetch {name} tickers: {e}')
         sys.exit(1)
 
 def get_stock_data(ticker: str, conn: sqlite3.Connection, retry_count: int = 0) -> Optional[dict]:
@@ -692,12 +698,16 @@ def send_email(config: dict, html_body: str, subject: str = 'Stock Screener Repo
 # MAIN
 # ─────────────────────────────────────────
 
-def run_screener():
-    logger.info('Starting stock screener...')
+def run_screener(index: str = 'sp500'):
+    logger.info(f'Starting stock screener for {index.upper()}...')
     config = load_env()
     conn = init_db()
 
-    tickers = get_sp500_tickers()
+    if index == 'sp400':
+        tickers = get_sp400_tickers()
+    else:
+        tickers = get_sp500_tickers()
+
     logger.info(f'Screening {len(tickers)} stocks...')
 
     failed_tickers = []
@@ -762,4 +772,14 @@ def run_screener():
 
 
 if __name__ == '__main__':
-    run_screener()
+    parser = argparse.ArgumentParser(description='Stock Screener')
+    parser.add_argument('-sp500', action='store_true', help='Screen S&P 500 stocks (default)')
+    parser.add_argument('-sp400', action='store_true', help='Screen S&P 400 stocks')
+    args = parser.parse_args()
+
+    if args.sp400:
+        index = 'sp400'
+    else:
+        index = 'sp500'
+
+    run_screener(index)
