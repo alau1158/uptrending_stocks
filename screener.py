@@ -352,44 +352,47 @@ def backtest_ticker(hist_clean: pd.DataFrame, ticker: str) -> list:
     entry at next-day open and exit at:
       - 10 trading days later (time stop), OR
       - 7% stop loss (whichever comes first).
+    Resumes scanning the day after each trade exits, allowing multiple
+    trades per ticker over the backtest window.
     Returns a list of trade dicts.
     """
     closes = hist_clean['Close']
     opens = hist_clean['Open']
     n = len(hist_clean)
     trades = []
-    # Start the walk-forward window after enough history for indicators
+    # Start after enough history for all indicators (200-day SMA + 60-bar indicators)
     start_i = max(220, n - BACKTEST_LOOKBACK_DAYS - BACKTEST_HOLD_DAYS - 5)
-    # Don't scan the last HOLD_DAYS bars (can't complete the trade)
+    # Don't scan the last HOLD_DAYS bars — not enough room to complete a trade
     end_i = n - BACKTEST_HOLD_DAYS - 1
 
-    in_trade = False
-    for i in range(start_i, end_i):
-        if in_trade:
-            continue  # one trade at a time per ticker
-
+    i = start_i
+    while i < end_i:
         result = run_stages(hist_clean, i)
-        if result is None:
-            continue
-        if result['signal'] not in ('BUY', 'STRONG BUY'):
+        if result is None or result['signal'] not in ('BUY', 'STRONG BUY'):
+            i += 1
             continue
 
-        # Entry: next-day open
-        entry_date = hist_clean.index[i + 1]
-        entry_price = opens.iloc[i + 1]
+        # Entry: next-day open (realistic — can't buy at the signal close)
+        entry_idx = i + 1
+        if entry_idx >= n:
+            break
+        entry_date = hist_clean.index[entry_idx]
+        entry_price = opens.iloc[entry_idx]
         stop_price = entry_price * (1 - BACKTEST_STOP_LOSS)
 
         exit_price = None
         exit_date = None
         exit_reason = None
+        exit_idx = entry_idx  # track where trade ends so we resume after it
 
-        # Simulate hold period
+        # Simulate each day of the hold period
         for j in range(1, BACKTEST_HOLD_DAYS + 1):
-            idx = i + 1 + j
+            idx = entry_idx + j
             if idx >= n:
                 break
             day_low = hist_clean['Low'].iloc[idx]
             day_close = closes.iloc[idx]
+            exit_idx = idx
 
             if day_low <= stop_price:
                 exit_price = stop_price
@@ -402,22 +405,22 @@ def backtest_ticker(hist_clean: pd.DataFrame, ticker: str) -> list:
                 exit_date = hist_clean.index[idx]
                 exit_reason = 'time_exit'
 
-        if exit_price is None:
-            continue
+        if exit_price is not None:
+            pnl_pct = (exit_price / entry_price - 1) * 100
+            trades.append({
+                'ticker': ticker,
+                'signal': result['signal'],
+                'entry_date': str(entry_date.date()),
+                'exit_date': str(exit_date.date()),
+                'entry_price': round(entry_price, 2),
+                'exit_price': round(exit_price, 2),
+                'pnl_pct': round(pnl_pct, 2),
+                'exit_reason': exit_reason,
+                'score': result['score'],
+            })
 
-        pnl_pct = (exit_price / entry_price - 1) * 100
-        trades.append({
-            'ticker': ticker,
-            'signal': result['signal'],
-            'entry_date': str(entry_date.date()),
-            'exit_date': str(exit_date.date()),
-            'entry_price': round(entry_price, 2),
-            'exit_price': round(exit_price, 2),
-            'pnl_pct': round(pnl_pct, 2),
-            'exit_reason': exit_reason,
-            'score': result['score'],
-        })
-        in_trade = True  # cooldown — one trade per scan per ticker
+        # Resume scanning the day after this trade exited
+        i = exit_idx + 1
 
     return trades
 
@@ -635,6 +638,18 @@ def build_html_report(results: list) -> str:
         BT = Backtest (past ~12 months). Past performance does not guarantee future results.
         Stop-loss: {BACKTEST_STOP_LOSS*100:.0f}%. Hold period: {BACKTEST_HOLD_DAYS} trading days.
         This is not financial advice.
+      </p>
+
+      <h4 style="margin:24px 0 8px;color:#111827;font-size:13px;">Backtest Metrics Explained</h4>
+      <p style="font-size:11px;color:#6b7280;line-height:1.5;">
+        <strong>BT Trades</strong> — how many times in the past ~12 months that stock triggered a BUY or STRONG BUY signal and a full trade was simulated. More trades = more confidence in the other numbers. If it says 2, the win rate is basically meaningless.<br><br>
+        <strong>BT Win%</strong> — out of those trades, what percentage were profitable when they exited (either after 10 days or at the 7% stop-loss). 50% = broke even on wins vs losses, 60%+ is decent for a swing strategy.<br><br>
+        <strong>BT Avg/Trade</strong> — the average profit or loss per trade as a percentage. This matters more than win rate alone — you could win 70% of trades but still lose money if your losses are huge. You want this to be a positive number.<br><br>
+        <strong>BT Prof.Factor</strong> — total profits divided by total losses across all trades. A score of 1.0 means you broke even, above 1.5 is generally considered good, above 2.0 is strong. For example, a profit factor of 1.8 means for every $1 lost, the strategy made $1.80.<br><br>
+        <strong>BT MaxDD</strong> — the worst peak-to-trough loss in the cumulative P&L during the backtest period. It answers "what's the worst run of bad trades I would have had to sit through?" A MaxDD of -15% means at some point your running total dropped 15% from its high before recovering.
+      </p>
+      <p style="margin-top:12px;font-size:11px;color:#9ca3af;">
+        The most important ones to look at together are Win% + Avg/Trade + Prof.Factor as a trio — a strategy can look good on any one of them individually but fall apart on the others.
       </p>
     </div>"""
 

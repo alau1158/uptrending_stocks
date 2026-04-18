@@ -116,7 +116,7 @@ The screener outputs:
 - Check earnings dates - avoid stocks with earnings within 1 week
 - Ex-dividend dates in the past are N/A
 
-## BBACKTEST
+## BACKTEST
 
 - BT Trades — how many times in the past ~12 months that stock triggered a BUY or STRONG BUY signal and a full trade was simulated. More trades = more confidence in the other numbers. If it says 2, the win rate is basically meaningless.
 
