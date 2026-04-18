@@ -317,6 +317,7 @@ def analyze_stock(ticker: str, data: dict) -> Optional[dict]:
         'price': round(current_price, 2),
         'return_3m': round(return_3m, 2),
         'volume_surge': round(today_volume / vol_20d_avg, 2),
+        'atr': atr,
         'signal': buy_signal,
         'earnings_date': earnings_date,
         'ex_dividend': ex_div
@@ -414,13 +415,14 @@ def run_screener():
     df = df.sort_values(['signal_order', 'return_3m'], ascending=[True, False])
     df = df.drop('signal_order', axis=1)
 
-    headers = ['Ticker', 'Price', '3M Return%', 'Vol Surge', 'Signal', 'Earnings', 'Ex-Div']
+    headers = ['Ticker', 'Price', '3M Return%', 'Vol Surge', 'ATR', 'Signal', 'Earnings', 'Ex-Div']
     table_data = [
         [
             r['ticker'],
             f"${r['price']}",
             f"{r['return_3m']}%",
             f"{r['volume_surge']:.1f}x",
+            f"${r['atr']}",
             r['signal'],
             r['earnings_date'],
             r['ex_dividend']
