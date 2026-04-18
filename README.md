@@ -116,6 +116,20 @@ The screener outputs:
 - Check earnings dates - avoid stocks with earnings within 1 week
 - Ex-dividend dates in the past are N/A
 
+## BBACKTEST
+
+- BT Trades — how many times in the past ~12 months that stock triggered a BUY or STRONG BUY signal and a full trade was simulated. More trades = more confidence in the other numbers. If it says 2, the win rate is basically meaningless.
+
+- BT Win% — out of those trades, what percentage were profitable when they exited (either after 10 days or at the 7% stop-loss). 50% = broke even on wins vs losses, 60%+ is decent for a swing strategy.
+
+- BT Avg/Trade — the average profit or loss per trade as a percentage. This matters more than win rate alone — you could win 70% of trades but still lose money if your losses are huge. You want this to be a positive number.
+
+- BT Prof.Factor — total profits divided by total losses across all trades. A score of 1.0 means you broke even, above 1.5 is generally considered good, above 2.0 is strong. For example, a profit factor of 1.8 means for every $1 lost, the strategy made $1.80.
+
+- BT MaxDD — the worst peak-to-trough loss in the cumulative P&L during the backtest period. It answers "what's the worst run of bad trades I would have had to sit through?" A MaxDD of -15% means at some point your running total dropped 15% from its high before recovering.
+
+*The most important ones to look at together are Win% + Avg/Trade + Prof.Factor as a trio — a strategy can look good on any one of them individually but fall apart on the others.*
+
 ## License
 
 MIT
