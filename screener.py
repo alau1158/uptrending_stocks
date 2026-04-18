@@ -212,13 +212,14 @@ def calculate_buy_signal(rsi: float, macd: float, macd_signal: float,
     score = 0
     any_nan = any(pd.isna(v) for v in [rsi, macd, macd_signal, stoch_k, bb_upper, bb_lower])
     if not any_nan:
-        # RSI — order matters: check most extreme first
+        # RSI — for breakout stocks, overbought is expected, not penalized
+        # Removing oversold check (RSI < 45) since breakout at 30-day high can't be oversold
         if rsi > 85:
-            score -= 2
-        elif rsi > 75:
-            score -= 1
-        elif rsi < 45:
-            score += 1
+            score -= 1  # Reduced from -2: extremely overbought still has some risk
+        elif rsi > 70:
+            score -= 0.5  # Slightly overbought is fine for momentum
+        # No penalty for RSI 45-70 (neutral zone)
+        # No reward for RSI < 45 (unreachable for breakouts anyway)
 
         # MACD
         if macd > macd_signal:
@@ -226,19 +227,19 @@ def calculate_buy_signal(rsi: float, macd: float, macd_signal: float,
         elif macd < macd_signal - 0.5:
             score -= 1
 
-        # Stochastic — exactly as stated
+        # Stochastic — momentum confirmation
         if stoch_k > 80:
-            score += 1
-        elif stoch_k < 20:
-            score += 1
-        elif stoch_k < 40:
-            score -= 1
+            score += 1  # Strong momentum, not overbought in this context
+        # Removed: stoch_k < 20 (oversold impossible at breakout)
+        # Removed: stoch_k < 40 (too harsh for momentum plays)
 
-        # Bollinger Bands
+        # Bollinger Bands — reward riding the upper band (momentum confirmation)
         if price > bb_upper:
-            score -= 1
-        elif price > bb_upper * 0.95:  # within 5% of upper = "near"
-            score += 1
+            score += 1  # Strong breakout, riding upper band is bullish
+        elif price > bb_upper * 0.95:
+            score += 1  # Near upper band = good momentum
+        elif price < bb_lower:
+            score -= 1  # Below lower band = mean reversion, not momentum
 
     if score >= 3:
         return "STRONG BUY", score
