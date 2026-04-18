@@ -550,7 +550,7 @@ def build_html_report(results: list) -> str:
             <span style="background:{signal_bg.get(sig,'#f3f4f6')};color:{signal_color.get(sig,'#111')};
               padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">{sig}</span>
           </td>
-          <td style="padding:8px 12px;">{r['score']:+d}</td>
+          <td style="padding:8px 12px;">{int(r['score']):+d}</td>
           <td style="padding:8px 12px;">{trades_str}</td>
           <td style="padding:8px 12px;">{win_str}</td>
           <td style="padding:8px 12px;">{avg_ret_str}</td>
@@ -753,7 +753,7 @@ def run_screener(index: str = 'sp500'):
     table_data = [[
         r['ticker'], f"${r['price']}", f"{r['return_3m']}%",
         f"{r['volume_surge']:.1f}x", f"${r['atr']}", r['signal'],
-        f"{r['score']:+d}",
+        f"{int(r['score']):+d}",
         r['backtest'].get('win_rate', 'N/A'),
         r['backtest'].get('total_trades', 'N/A'),
         r['earnings_date'], r['ex_dividend']
