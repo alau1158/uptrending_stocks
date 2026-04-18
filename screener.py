@@ -512,10 +512,19 @@ def analyze_stock(ticker: str, data: dict) -> Optional[dict]:
 # ─────────────────────────────────────────
 
 def build_html_report(results: list) -> str:
+    signal_color = {
+        'STRONG BUY': 'green',
+        'BUY': 'blue',
+        'HOLD': 'orange',
+        'SELL': 'red',
+        'STRONG SELL': 'darkred',
+    }
+
     rows = ''
     for r in results:
         bt = r.get('backtest', {})
         sig = r['signal']
+        sig_color = signal_color.get(sig, 'black')
         pf = bt.get('profit_factor', None)
         pf_str = f"{pf:.2f}" if pf and pf != float('inf') else ('inf' if pf == float('inf') else 'N/A')
         win_str = f"{bt.get('win_rate', 'N/A')}%" if bt else 'N/A'
@@ -531,7 +540,7 @@ def build_html_report(results: list) -> str:
           <td>{r['return_3m']}%</td>
           <td>{r['volume_surge']:.1f}x</td>
           <td>{r['atr']}</td>
-          <td><b>{sig}</b></td>
+          <td><b style="color:{sig_color}">{sig}</b></td>
           <td>{int(r['score']):+d}</td>
           <td>{trades_str}</td>
           <td>{win_str}</td>
@@ -552,7 +561,7 @@ def build_html_report(results: list) -> str:
     if agg:
         agg_html = f"""
         <h3>Backtest Summary</h3>
-        <p>Trades: {agg.get('total_trades','N/A')} | Win: {agg.get('win_rate','N/A')}% | PF: {agg.get('profit_factor','N/A')} | MaxDD: {agg.get('max_drawdown','N/A')}%</p>"""
+        <p>Trades: {agg.get('total_trades','N/A')} | Win: {agg.get('win_rate','N/A')}% | AvgWin: +{agg.get('avg_win','N/A')}% | AvgLoss: {agg.get('avg_loss','N/A')}% | PF: {agg.get('profit_factor','N/A')} | MaxDD: {agg.get('max_drawdown','N/A')}%</p>"""
 
     return f"""
     <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
@@ -570,7 +579,7 @@ def build_html_report(results: list) -> str:
         {rows}
       </table>
 
-      <p><i>BT = Backtest. PF = Profit Factor. DD = Max Drawdown. Not financial advice.</i></p>
+      <p><b>BT = Backtest</b> (past ~12 months, 10-day hold, 7% stop). Not financial advice.</p>
     </body></html>"""
 
 def send_email(config: dict, html_body: str, subject: str = 'Stock Screener Report'):
