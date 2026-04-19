@@ -537,11 +537,11 @@ def build_html_report(results: list) -> str:
         'STRONG SELL': '#7f1d1d',
     }
     signal_bg = {
-        'STRONG BUY': '#90EE90',
-        'BUY': '#87CEEB',
-        'HOLD': '#FFFACD',
-        'SELL': '#FFB347',
-        'STRONG SELL': '#F08080',
+        'STRONG BUY': '#dcfce7',
+        'BUY': '#dbeafe',
+        'HOLD': '#fef3c7',
+        'SELL': '#fee2e2',
+        'STRONG SELL': '#fecaca',
     }
 
     rows = ''
@@ -558,20 +558,23 @@ def build_html_report(results: list) -> str:
 
         rows += f"""
         <tr>
-          <td><b>{r['ticker']}</b></td>
-          <td>${r['price']}</td>
-          <td>{r['return_3m']}%</td>
-          <td>{r['volume_surge']:.1f}x</td>
-          <td>${r['atr']}</td>
-          <td bgcolor="{signal_bg.get(sig,'#ffffff')}"><b>{sig}</b></td>
-          <td>{int(r['score']):+d}</td>
-          <td>{trades_str}</td>
-          <td>{win_str}</td>
-          <td>{avg_ret_str}</td>
-          <td>{pf_str}</td>
-          <td>{dd_str}</td>
-          <td>{r['earnings_date']}</td>
-          <td>{r['ex_dividend']}</td>
+          <td style="font-weight:600;padding:3px 2px;">{r['ticker']}</td>
+          <td style="padding:3px 2px;">${r['price']}</td>
+          <td style="padding:3px 2px;">{r['return_3m']}%</td>
+          <td style="padding:3px 2px;">{r['volume_surge']:.1f}x</td>
+          <td style="padding:3px 2px;">${r['atr']}</td>
+          <td style="padding:3px 2px;">
+            <span style="background:{signal_bg.get(sig,'#f3f4f6')};color:{signal_color.get(sig,'#111')};
+              padding:2px 6px;border-radius:8px;font-size:10px;font-weight:600;">{sig}</span>
+          </td>
+          <td style="padding:3px 2px;">{int(r['score']):+d}</td>
+          <td style="padding:3px 2px;">{trades_str}</td>
+          <td style="padding:3px 2px;">{win_str}</td>
+          <td style="padding:3px 2px;">{avg_ret_str}</td>
+          <td style="padding:3px 2px;">{pf_str}</td>
+          <td style="padding:3px 2px;">{dd_str}</td>
+          <td style="padding:3px 2px;font-size:10px;color:#6b7280;">{r['earnings_date']}</td>
+          <td style="padding:3px 2px;font-size:10px;color:#6b7280;">{r['ex_dividend']}</td>
         </tr>"""
 
     all_trades = []
@@ -627,13 +630,32 @@ def build_html_report(results: list) -> str:
 
       {agg_html}
 
-      <h3 style="margin:16px 0 4px;color:#111827;">Today's Signals</h3>
-      <table cellpadding="2" cellspacing="0">
-        <tr bgcolor="#f0f0f0">
-          <th>Tic</th><th>Price</th><th>3M Ret</th><th>Vol Sur</th><th>ATR</th><th>Sig</th><th>Score</th><th>BT T</th><th>BT Win%</th><th>BT Avg/T</th><th>BT ProFacr</th><th>BT MaxDD</th><th>QTR Ern</th><th>Div</th>
-        </tr>
-        {rows}
+      <h3 style="margin:24px 0 8px;color:#111827;">Today's Signals</h3>
+      <div style="overflow-x:auto;">
+      <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:11px;width:100%;">
+        <thead>
+          <tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;">
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Tic</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Price</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">3M Ret</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Vol Sur</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">ATR</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Sig</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Score</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT T</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT Win%</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT Avg/T</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT ProFacr</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT MaxDD</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">QTR Ern</th>
+            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Div</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows}
+        </tbody>
       </table>
+      </div>
 
       <p style="margin-top:20px;font-size:11px;color:#9ca3af;">
         BT = Backtest (past ~12 months). Past performance does not guarantee future results.
