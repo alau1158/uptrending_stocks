@@ -1,11 +1,11 @@
-# S&P 500 Stock Screener
+# Stock Screener
 
-A Python-based stock screener using yfinance to find breakout stocks from the S&P 500.
+A Python-based stock screener using yfinance to find breakout stocks from S&P indices.
 
 ## Features
 
 - Fetches real-time data from Yahoo Finance
-- Screens S&P 500 stocks using a 3-stage filter
+- Screens S&P 500, S&P 600, or S&P 100 stocks using a 3-stage filter
 - Calculates technical indicators (RSI, ATR, Bollinger Bands, MACD, Stochastic)
 - Generates buy/sell signals based on indicator scoring
 - Emails results to your specified recipients
@@ -76,7 +76,9 @@ For Gmail, use an [App Password](https://support.google.com/accounts/answer/1858
 ## Running
 
 ```bash
-python screener.py
+python screener.py           # Screen S&P 500 (default)
+python screener.py -sp600   # Screen S&P 600
+python screener.py -sp100   # Screen S&P 100
 ```
 
 ## Adjusting Criteria
