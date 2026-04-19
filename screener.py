@@ -513,20 +513,26 @@ def analyze_stock(ticker: str, data: dict) -> Optional[dict]:
 
 def build_html_report(results: list) -> str:
     signal_color = {
-        'STRONG BUY': 'green',
-        'BUY': 'blue',
-        'HOLD': 'orange',
-        'SELL': 'red',
-        'STRONG SELL': 'darkred',
+        'STRONG BUY': '#1a7f37',
+        'BUY': '#2563eb',
+        'HOLD': '#92400e',
+        'SELL': '#b91c1c',
+        'STRONG SELL': '#7f1d1d',
+    }
+    signal_bg = {
+        'STRONG BUY': '#dcfce7',
+        'BUY': '#dbeafe',
+        'HOLD': '#fef3c7',
+        'SELL': '#fee2e2',
+        'STRONG SELL': '#fecaca',
     }
 
     rows = ''
     for r in results:
         bt = r.get('backtest', {})
         sig = r['signal']
-        sig_color = signal_color.get(sig, 'black')
         pf = bt.get('profit_factor', None)
-        pf_str = f"{pf:.2f}" if pf and pf != float('inf') else ('inf' if pf == float('inf') else 'N/A')
+        pf_str = f"{pf:.2f}" if pf and pf != float('inf') else ('∞' if pf == float('inf') else 'N/A')
         win_str = f"{bt.get('win_rate', 'N/A')}%" if bt else 'N/A'
         trades_str = str(bt.get('total_trades', 'N/A')) if bt else 'N/A'
         avg_ret = bt.get('avg_return_per_trade', None)
@@ -535,20 +541,23 @@ def build_html_report(results: list) -> str:
 
         rows += f"""
         <tr>
-          <td><b>{r['ticker']}</b></td>
-          <td>${r['price']}</td>
-          <td>{r['return_3m']}%</td>
-          <td>{r['volume_surge']:.1f}x</td>
-          <td>{r['atr']}</td>
-          <td><b style="color:{sig_color}">{sig}</b></td>
-          <td>{int(r['score']):+d}</td>
-          <td>{trades_str}</td>
-          <td>{win_str}</td>
-          <td>{avg_ret_str}</td>
-          <td>{pf_str}</td>
-          <td>{dd_str}</td>
-          <td>{r['earnings_date']}</td>
-          <td>{r['ex_dividend']}</td>
+          <td style="font-weight:600;padding:8px 12px;">{r['ticker']}</td>
+          <td style="padding:8px 12px;">${r['price']}</td>
+          <td style="padding:8px 12px;">{r['return_3m']}%</td>
+          <td style="padding:8px 12px;">{r['volume_surge']:.1f}x</td>
+          <td style="padding:8px 12px;">${r['atr']}</td>
+          <td style="padding:8px 12px;">
+            <span style="background:{signal_bg.get(sig,'#f3f4f6')};color:{signal_color.get(sig,'#111')};
+              padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">{sig}</span>
+          </td>
+          <td style="padding:8px 12px;">{int(r['score']):+d}</td>
+          <td style="padding:8px 12px;">{trades_str}</td>
+          <td style="padding:8px 12px;">{win_str}</td>
+          <td style="padding:8px 12px;">{avg_ret_str}</td>
+          <td style="padding:8px 12px;">{pf_str}</td>
+          <td style="padding:8px 12px;">{dd_str}</td>
+          <td style="padding:8px 12px;font-size:12px;color:#6b7280;">{r['earnings_date']}</td>
+          <td style="padding:8px 12px;font-size:12px;color:#6b7280;">{r['ex_dividend']}</td>
         </tr>"""
 
     all_trades = []
@@ -560,27 +569,95 @@ def build_html_report(results: list) -> str:
     agg_html = ''
     if agg:
         agg_html = f"""
-        <h3>Backtest Summary</h3>
-        <p>Trades: {agg.get('total_trades','N/A')} | Win: {agg.get('win_rate','N/A')}% | AvgWin: +{agg.get('avg_win','N/A')}% | AvgLoss: {agg.get('avg_loss','N/A')}% | PF: {agg.get('profit_factor','N/A')} | MaxDD: {agg.get('max_drawdown','N/A')}%</p>"""
+        <h3 style="margin:24px 0 8px;color:#111827;">Backtest Summary (Past ~12 Months, All Signals)</h3>
+        <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;margin-bottom:24px;">
+          <tr>
+            <td style="padding:6px 20px 6px 0;color:#6b7280;">Total trades</td>
+            <td style="padding:6px 0;font-weight:600;">{agg.get('total_trades','N/A')}</td>
+            <td style="padding:6px 20px 6px 30px;color:#6b7280;">Win rate</td>
+            <td style="padding:6px 0;font-weight:600;">{agg.get('win_rate','N/A')}%</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 20px 6px 0;color:#6b7280;">Avg win</td>
+            <td style="padding:6px 0;font-weight:600;color:#1a7f37;">+{agg.get('avg_win','N/A')}%</td>
+            <td style="padding:6px 20px 6px 30px;color:#6b7280;">Avg loss</td>
+            <td style="padding:6px 0;font-weight:600;color:#b91c1c;">{agg.get('avg_loss','N/A')}%</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 20px 6px 0;color:#6b7280;">Profit factor</td>
+            <td style="padding:6px 0;font-weight:600;">{agg.get('profit_factor','N/A')}</td>
+            <td style="padding:6px 20px 6px 30px;color:#6b7280;">Max drawdown</td>
+            <td style="padding:6px 0;font-weight:600;color:#b91c1c;">{agg.get('max_drawdown','N/A')}%</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 20px 6px 0;color:#6b7280;">Stop-loss exits</td>
+            <td style="padding:6px 0;font-weight:600;">{agg.get('stop_loss_exits','N/A')}</td>
+            <td style="padding:6px 20px 6px 30px;color:#6b7280;">Time exits</td>
+            <td style="padding:6px 0;font-weight:600;">{agg.get('time_exits','N/A')}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 20px 6px 0;color:#6b7280;">STRONG BUY win rate</td>
+            <td style="padding:6px 0;font-weight:600;">{str(agg.get('strong_buy_win_rate','N/A'))+'%' if agg.get('strong_buy_win_rate') is not None else 'N/A'}</td>
+            <td style="padding:6px 20px 6px 30px;color:#6b7280;">BUY win rate</td>
+            <td style="padding:6px 0;font-weight:600;">{str(agg.get('buy_win_rate','N/A'))+'%' if agg.get('buy_win_rate') is not None else 'N/A'}</td>
+          </tr>
+        </table>"""
 
     return f"""
-    <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
-      <p><b>Generated:</b> {datetime.now().strftime('%Y-%m-%d %H:%M')}</p>
+    <div style="font-family:Arial,sans-serif;color:#111827;">
+      <p style="color:#6b7280;font-size:13px;">
+        Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')} &nbsp;|&nbsp;
+        Strategy: 3-month momentum breakout &nbsp;|&nbsp;
+        Backtest: ~12 months walk-forward, 10-day hold, 7% stop-loss
+      </p>
 
       {agg_html}
 
-      <h3>Signals ({len(results)})</h3>
-      <table border="1" cellpadding="3" style="border-collapse:collapse;font-size:12px;">
-        <tr>
-          <th>Ticker</th><th>Price</th><th>3M%</th><th>Vol</th><th>ATR</th><th>Signal</th>
-          <th>Score</th><th>BT#</th><th>BT%</th><th>BTAvg</th><th>PF</th><th>DD</th>
-          <th>Ern</th><th>ExD</th>
-        </tr>
-        {rows}
+      <h3 style="margin:24px 0 8px;color:#111827;">Today's Signals</h3>
+      <div style="overflow-x:auto;">
+      <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;width:100%;">
+        <thead>
+          <tr style="background:#f9fafb;border-bottom:2px solid #e5e7eb;">
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">Ticker</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">Price</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">3M Return</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">Vol Surge</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">ATR</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">Signal</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">Score</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">BT Trades</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">BT Win%</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">BT Avg/Trade</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">BT Prof.Factor</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">BT MaxDD</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">Earnings</th>
+            <th style="padding:10px 12px;text-align:left;white-space:nowrap;">Ex-Div</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows}
+        </tbody>
       </table>
+      </div>
 
-      <p><b>BT = Backtest</b> (past ~12 months, 10-day hold, 7% stop). Not financial advice.</p>
-    </body></html>"""
+      <p style="margin-top:20px;font-size:11px;color:#9ca3af;">
+        BT = Backtest (past ~12 months). Past performance does not guarantee future results.
+        Stop-loss: {BACKTEST_STOP_LOSS*100:.0f}%. Hold period: {BACKTEST_HOLD_DAYS} trading days.
+        This is not financial advice.
+      </p>
+
+      <h4 style="margin:24px 0 8px;color:#111827;font-size:13px;">Backtest Metrics Explained</h4>
+      <p style="font-size:11px;color:#6b7280;line-height:1.5;">
+        <strong>BT Trades</strong> — how many times in the past ~12 months that stock triggered a BUY or STRONG BUY signal and a full trade was simulated. More trades = more confidence in the other numbers. If it says 2, the win rate is basically meaningless.<br><br>
+        <strong>BT Win%</strong> — out of those trades, what percentage were profitable when they exited (either after 10 days or at the 7% stop-loss). 50% = broke even on wins vs losses, 60%+ is decent for a swing strategy.<br><br>
+        <strong>BT Avg/Trade</strong> — the average profit or loss per trade as a percentage. This matters more than win rate alone — you could win 70% of trades but still lose money if your losses are huge. You want this to be a positive number.<br><br>
+        <strong>BT Prof.Factor</strong> — total profits divided by total losses across all trades. A score of 1.0 means you broke even, above 1.5 is generally considered good, above 2.0 is strong. For example, a profit factor of 1.8 means for every $1 lost, the strategy made $1.80.<br><br>
+        <strong>BT MaxDD</strong> — the worst peak-to-trough loss in the cumulative P&L during the backtest period. It answers "what's the worst run of bad trades I would have had to sit through?" A MaxDD of -15% means at some point your running total dropped 15% from its high before recovering.
+      </p>
+      <p style="margin-top:12px;font-size:11px;color:#9ca3af;">
+        The most important ones to look at together are Win% + Avg/Trade + Prof.Factor as a trio — a strategy can look good on any one of them individually but fall apart on the others.
+      </p>
+    </div>"""
 
 def send_email(config: dict, html_body: str, subject: str = 'Stock Screener Report'):
     if not config['email_user'] or not config['email_password']:
