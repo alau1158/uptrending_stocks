@@ -558,23 +558,23 @@ def build_html_report(results: list) -> str:
 
         rows += f"""
         <tr>
-          <td style="font-weight:600;padding:3px 2px;">{r['ticker']}</td>
-          <td style="padding:3px 2px;">${r['price']}</td>
-          <td style="padding:3px 2px;">{r['return_3m']}%</td>
-          <td style="padding:3px 2px;">{r['volume_surge']:.1f}x</td>
-          <td style="padding:3px 2px;">${r['atr']}</td>
-          <td style="padding:3px 2px;">
+          <td style="font-weight:600 !important;padding:2px 1px !important;width:40px;">{r['ticker']}</td>
+          <td style="padding:2px 1px !important;width:45px;">${r['price']}</td>
+          <td style="padding:2px 1px !important;width:40px;">{r['return_3m']}%</td>
+          <td style="padding:2px 1px !important;width:40px;">{r['volume_surge']:.1f}x</td>
+          <td style="padding:2px 1px !important;width:40px;">${r['atr']}</td>
+          <td style="padding:2px 1px !important;width:35px;">
             <span style="background:{signal_bg.get(sig,'#f3f4f6')};color:{signal_color.get(sig,'#111')};
-              padding:2px 6px;border-radius:8px;font-size:10px;font-weight:600;">{sig}</span>
+              padding:1px 4px;border-radius:4px;font-size:9px;font-weight:600;">{sig}</span>
           </td>
-          <td style="padding:3px 2px;">{int(r['score']):+d}</td>
-          <td style="padding:3px 2px;">{trades_str}</td>
-          <td style="padding:3px 2px;">{win_str}</td>
-          <td style="padding:3px 2px;">{avg_ret_str}</td>
-          <td style="padding:3px 2px;">{pf_str}</td>
-          <td style="padding:3px 2px;">{dd_str}</td>
-          <td style="padding:3px 2px;font-size:10px;color:#6b7280;">{r['earnings_date']}</td>
-          <td style="padding:3px 2px;font-size:10px;color:#6b7280;">{r['ex_dividend']}</td>
+          <td style="padding:2px 1px !important;width:35px;">{int(r['score']):+d}</td>
+          <td style="padding:2px 1px !important;width:30px;">{trades_str}</td>
+          <td style="padding:2px 1px !important;width:40px;">{win_str}</td>
+          <td style="padding:2px 1px !important;width:45px;">{avg_ret_str}</td>
+          <td style="padding:2px 1px !important;width:50px;">{pf_str}</td>
+          <td style="padding:2px 1px !important;width:45px;">{dd_str}</td>
+          <td style="padding:2px 1px !important;font-size:9px !important;color:#6b7280 !important;width:50px;">{r['earnings_date']}</td>
+          <td style="padding:2px 1px !important;font-size:9px !important;color:#6b7280 !important;width:40px;">{r['ex_dividend']}</td>
         </tr>"""
 
     all_trades = []
@@ -630,25 +630,26 @@ def build_html_report(results: list) -> str:
 
       {agg_html}
 
-      <h3 style="margin:24px 0 8px;color:#111827;">Today's Signals</h3>
-      <div style="overflow-x:auto;">
-      <table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:11px;width:100%;">
+      <h3 style="margin:16px 0 4px !important;color:#111827 !important;">Today's Signals</h3>
+      <!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" style="width:100% !important;"><tr><td><![endif-->
+      <div style="width:100%;overflow-x:scroll;-webkit-overflow-scrolling:touch;">
+      <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse !important;font-family:Arial,sans-serif !important;font-size:10px !important;width:100% !important;min-width:600px;">
         <thead>
-          <tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;">
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Tic</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Price</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">3M Ret</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Vol Sur</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">ATR</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Sig</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Score</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT T</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT Win%</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT Avg/T</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT ProFacr</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">BT MaxDD</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">QTR Ern</th>
-            <th style="padding:3px 2px;text-align:left;white-space:nowrap;">Div</th>
+          <tr style="background:#f9fafb !important;border-bottom:1px solid #e5e7eb !important;">
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:40px;">Tic</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:45px;">Price</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:40px;">3M Ret</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:40px;">Vol Sur</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:40px;">ATR</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:35px;">Sig</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:35px;">Score</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:30px;">BT T</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:40px;">BT Win%</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:45px;">BT Avg/T</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:50px;">BT ProFacr</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:45px;">BT MaxDD</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:50px;">QTR Ern</th>
+            <th style="padding:2px 1px !important;text-align:left !important;white-space:nowrap !important;width:40px;">Div</th>
           </tr>
         </thead>
         <tbody>
@@ -656,6 +657,7 @@ def build_html_report(results: list) -> str:
         </tbody>
       </table>
       </div>
+      <!--[if mso]></td></tr></table><![endif]-->
 
       <p style="margin-top:20px;font-size:11px;color:#9ca3af;">
         BT = Backtest (past ~12 months). Past performance does not guarantee future results.
