@@ -74,6 +74,23 @@ def get_sp500_tickers() -> list:
 def get_sp400_tickers() -> list:
     return _get_wiki_tickers('https://en.wikipedia.org/wiki/List_of_S%26P_400_companies', 'S&P 400')
 
+def get_sp600_tickers() -> list:
+    return _get_wiki_tickers('https://en.wikipedia.org/wiki/List_of_S%26P_600_companies', 'S&P 600')
+
+def get_sp100_tickers() -> list:
+    headers = {'User-Agent': 'Mozilla/5.0'}
+    try:
+        resp = requests.get('https://en.wikipedia.org/wiki/S%26P_100', headers=headers, timeout=30)
+        resp.raise_for_status()
+        tables = pd.read_html(resp.text)
+        tickers = tables[2]['Symbol'].tolist()
+        tickers = [t.replace('.', '-') for t in tickers if pd.notna(t)]
+        logger.info(f'Fetched {len(tickers)} S&P 100 tickers')
+        return tickers
+    except Exception as e:
+        logger.error(f'Failed to fetch S&P 100 tickers: {e}')
+        sys.exit(1)
+
 def _get_wiki_tickers(url: str, name: str) -> list:
     headers = {'User-Agent': 'Mozilla/5.0'}
     try:
@@ -704,6 +721,10 @@ def run_screener(index: str = 'sp500'):
 
     if index == 'sp400':
         tickers = get_sp400_tickers()
+    elif index == 'sp600':
+        tickers = get_sp600_tickers()
+    elif index == 'sp100':
+        tickers = get_sp100_tickers()
     else:
         tickers = get_sp500_tickers()
 
@@ -774,10 +795,16 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Stock Screener')
     parser.add_argument('-sp500', action='store_true', help='Screen S&P 500 stocks (default)')
     parser.add_argument('-sp400', action='store_true', help='Screen S&P 400 stocks')
+    parser.add_argument('-sp600', action='store_true', help='Screen S&P 600 stocks')
+    parser.add_argument('-sp100', action='store_true', help='Screen S&P 100 stocks')
     args = parser.parse_args()
 
     if args.sp400:
         index = 'sp400'
+    elif args.sp600:
+        index = 'sp600'
+    elif args.sp100:
+        index = 'sp100'
     else:
         index = 'sp500'
 
